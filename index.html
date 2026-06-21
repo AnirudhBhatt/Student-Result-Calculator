@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium JavaScript Student Result Calculator that calculates total marks, percentage, and pass/fail status with sleek interactive visuals.">
+  <title>Student Result Calculator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+  <div class="app-container">
+    <header class="app-header">
+      <h1 class="app-title">Student Result <span class="highlight">Calculator</span></h1>
+      <p class="app-subtitle">Compute total marks, percentage, and pass/fail status instantly</p>
+    </header>
+
+    <main class="main-content">
+      <div class="calculator-grid">
+        
+        <!-- Input Form Section -->
+        <section class="card-glass input-section">
+          <div class="card-header">
+            <i class="bi bi-file-earmark-person-fill card-icon"></i>
+            <h2>Enter Details</h2>
+          </div>
+          <form id="calculator-form" novalidate>
+            <div class="form-group">
+              <label for="student-name">Student Name</label>
+              <div class="input-wrapper">
+                <i class="bi bi-person input-icon"></i>
+                <input type="text" id="student-name" placeholder="Enter student name (e.g. Rahul)" required autocomplete="off">
+              </div>
+              <span class="error-message" id="name-error">Please enter a valid name</span>
+            </div>
+
+            <div class="form-group">
+              <label for="subject-1">Subject 1 Marks (out of 100)</label>
+              <div class="input-wrapper">
+                <i class="bi bi-journal-bookmark input-icon"></i>
+                <input type="number" id="subject-1" placeholder="e.g. 85" min="0" max="100" required>
+              </div>
+              <span class="error-message" id="s1-error">Enter marks between 0 and 100</span>
+            </div>
+
+            <div class="form-group">
+              <label for="subject-2">Subject 2 Marks (out of 100)</label>
+              <div class="input-wrapper">
+                <i class="bi bi-journal-bookmark input-icon"></i>
+                <input type="number" id="subject-2" placeholder="e.g. 78" min="0" max="100" required>
+              </div>
+              <span class="error-message" id="s2-error">Enter marks between 0 and 100</span>
+            </div>
+
+            <div class="form-group">
+              <label for="subject-3">Subject 3 Marks (out of 100)</label>
+              <div class="input-wrapper">
+                <i class="bi bi-journal-bookmark input-icon"></i>
+                <input type="number" id="subject-3" placeholder="e.g. 92" min="0" max="100" required>
+              </div>
+              <span class="error-message" id="s3-error">Enter marks between 0 and 100</span>
+            </div>
+
+            <div class="button-group">
+              <button type="submit" class="btn btn-primary" id="btn-calculate">
+                <span>Calculate Results</span>
+                <i class="bi bi-arrow-right-short btn-arrow"></i>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Result Display Section -->
+        <section class="card-glass result-section" id="result-section">
+          <!-- Empty State (Shown before calculation) -->
+          <div class="result-empty-state" id="result-empty">
+            <div class="empty-icon-container">
+              <i class="bi bi-bar-chart-steps empty-icon"></i>
+            </div>
+            <h3>Awaiting Input</h3>
+            <p>Fill in the student details and subject marks, then click "Calculate Results" to generate the performance card.</p>
+          </div>
+
+          <!-- Active Result State (Hidden by default, shown via JS) -->
+          <div class="result-active-state d-none" id="result-active">
+            <div class="card-header border-bottom">
+              <i class="bi bi-award-fill card-icon text-accent"></i>
+              <h2>Result Sheet</h2>
+            </div>
+            
+            <div class="result-card-glow"></div>
+
+            <div class="student-profile">
+              <span class="profile-avatar" id="res-avatar-char">R</span>
+              <div class="profile-info">
+                <span class="profile-label">Student Name</span>
+                <h3 class="profile-name" id="res-name">Rahul</h3>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-label">Total Marks</span>
+                <div class="metric-value-container">
+                  <span class="metric-value" id="res-total">0</span>
+                  <span class="metric-max">/ 300</span>
+                </div>
+              </div>
+
+              <div class="metric-card">
+                <span class="metric-label">Percentage</span>
+                <div class="metric-value-container">
+                  <span class="metric-value" id="res-percentage">0%</span>
+                </div>
+              </div>
+
+              <div class="metric-card">
+                <span class="metric-label">Grade</span>
+                <div class="metric-value-container">
+                  <span class="metric-value" id="res-grade">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Progress Bar -->
+            <div class="progress-container">
+              <div class="progress-bar-label">
+                <span>Overall Performance Score</span>
+                <span id="progress-percentage-label">0%</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="res-progress-fill"></div>
+              </div>
+            </div>
+
+            <!-- Subject wise Breakdown Table -->
+            <div class="report-table-container">
+              <h4 class="report-table-title">Subject Performance Card</h4>
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Subject Name</th>
+                    <th>Score Obtained</th>
+                    <th class="text-right">Evaluation</th>
+                  </tr>
+                </thead>
+                <tbody id="report-table-body">
+                  <!-- Dynamically Injected by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="status-box" id="res-status-box">
+              <div class="status-icon-container" id="res-status-icon-box">
+                <i class="bi bi-check-circle-fill" id="res-status-icon"></i>
+              </div>
+              <div class="status-text-container">
+                <span class="status-label">Overall Status</span>
+                <h4 class="status-value" id="res-status">Pass</h4>
+              </div>
+            </div>
+            
+            <div class="motivational-message" id="res-message">
+              Congratulations! Keep up the excellent work.
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
